@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Editor de ofertas promocionais. Crie banners e exporte imagens direto do navegador.">
+  <title>Editor de Ofertas | Comercial Silva</title>
+  <link id="favicon-link" rel="icon" type="image/png" href="assets/logo-comercial-silva.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800;900&family=Montserrat:wght@700;900&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <!-- TELA DE BLOQUEIO POR TEMPO DE TESTE (5 MINUTOS POR IP) -->
+  <div id="trial-lock-overlay" class="trial-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title" hidden>
+    <div class="trial-lock-card">
+      <div class="lock-icon-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <span class="lock-eyebrow">SESSÃO DE DEMONSTRAÇÃO EXPIRADA</span>
+      <h2 id="lock-title">Seu tempo de teste de 5 minutos terminou</h2>
+      <p class="lock-description">
+        O período gratuito de avaliação para este endereço (<strong id="lock-ip-label">identificando...</strong>) foi encerrado.
+      </p>
+      <div class="lock-contact-box">
+        <strong>Precisa de mais tempo ou acesso completo?</strong>
+        <p>
+          Entre em contato com o <strong>Grupo Gerador de Ofertas</strong>, da turma
+          <strong>T 2026.6.119 – Técnico em Desenvolvimento de Sistemas</strong>, para obter mais informações.
+        </p>
+      </div>
+
+      <form id="trial-unlock-form" class="lock-form" novalidate>
+        <label for="trial-password-input">Ou insira a senha de liberação para +5 minutos:</label>
+        <div class="lock-input-group">
+          <input
+            type="password"
+            id="trial-password-input"
+            inputmode="numeric"
+            maxlength="20"
+            placeholder="Digite a senha"
+            autocomplete="off"
+            required
+          >
+          <button type="submit" class="btn btn-primary" id="trial-unlock-btn">Liberar +5 min</button>
+        </div>
+        <p id="trial-password-error" class="lock-error-msg" hidden>Senha incorreta. Tente novamente.</p>
+      </form>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#form-oferta">Ir para o editor</a>
+  <div class="app-shell">
+    <!-- Input oculto global para troca imediata da logo ao clicar na imagem -->
+    <input type="file" id="logo-upload" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" aria-label="Navegação do sistema">
+      <div class="brand">
+        <button type="button" class="brand-image clickable-logo-trigger" id="sidebar-logo-btn" title="Clique para adicionar ou trocar a logomarca" aria-label="Clique para adicionar ou trocar a logomarca">
+          <img id="sidebar-logo-img" src="assets/logo-comercial-silva.png" alt="Logomarca do Comércio">
+          <span class="logo-hover-hint" aria-hidden="true">Trocar</span>
+        </button>
+        <div class="brand-copy">
+          <span class="brand-name" id="sidebar-store-name">Comercial Silva</span>
+          <span class="brand-caption" id="sidebar-store-caption">Estúdio de Ofertas Pro</span>
+        </div>
+      </div>
+
+      <div class="side-section-label">FERRAMENTAS</div>
+      <nav class="side-nav">
+        <button type="button" class="nav-item" id="nav-library" data-screen="library">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Biblioteca de Modelos</span>
+        </button>
+        <button type="button" class="nav-item selected" id="nav-editor" data-screen="editor" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Editar Arte</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-history" data-screen="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2"/></svg>
+          <span>Ofertas Salvas</span> <span id="side-count" class="nav-count">0</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-help" data-screen="help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.2C13.4 11.2 12 11.6 12 13v.5M12 17.3v.2"/></svg>
+          <span>Como Usar</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="online-dot"></span><span>Pronto para usar offline</span></div>
+        <p id="sidebar-footer-note">Comercial Silva · Exportação HD 2400×1720px sem marca-d'água</p>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span id="topbar-store-name">Comercial Silva</span>
+          <span class="crumb-separator">/</span>
+          <strong id="breadcrumb-page">Editar Arte</strong>
+        </div>
+        <div class="topbar-right">
+          <span class="device-badge" id="device-indicator-badge" title="Dispositivo detectado automaticamente">Detectando tela...</span>
+          <span class="trial-timer-pill" id="trial-timer-pill" title="Tempo restante da sessão atual">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="trial-timer-display">05:00</span>
+          </span>
+          <button type="button" class="btn btn-ghost btn-sm" id="quick-library-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="btn-label-desktop">Modelos Prontos</span>
+          </button>
+          <span class="topbar-pill"><span class="online-dot"></span> <span class="pill-text">Editor ativo</span></span>
+          <button type="button" class="topbar-avatar clickable-logo-trigger" id="topbar-avatar-btn" title="Clique para trocar a logomarca" aria-label="Comércio">CS</button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- TELA 1: EDITOR PRINCIPAL -->
+        <section class="screen" id="screen-editor">
+          <div class="page-titlebar">
+            <div>
+              <div class="eyebrow">ESTÚDIO CRIATIVO</div>
+              <h1>Editar Textos, Logo e Produtos <span class="sparkle">✦</span></h1>
+              <p>Clique na logo para trocar, arraste elementos no cartaz e personalize tudo em tempo real.</p>
+            </div>
+            <div class="title-actions">
+              <button type="button" class="btn btn-ghost" id="clear-btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
+                Limpar / Novo
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-grid">
+            <!-- COLUNA ESQUERDA: CONTROLES -->
+            <div class="form-column">
+              <form id="form-oferta" class="editor-form" novalidate>
+
+                <!-- BLOCO 01: LOGOMARCA E IMAGEM DO PRODUTO -->
+                <div class="panel form-panel">
+                  <div class="panel-heading">
+                    <div class="number-chip">01</div>
+                    <div>
+                      <h2>Logomarca & Imagem do Produto</h2>
+                      <p>Clique na logo para trocar ou arraste direto na arte</p>
+                    </div>
+                    <span id="product-img-badge" class="status-badge" hidden>Produto Ativo</span>
+                  </div>
+
+                  <!-- CONTROLE INTERATIVO DA LOGOMARCA -->
+                  <div class="logo-interactive-card">
+                    <button type="button" class="logo-preview-clickable clickable-logo-trigger" id="card-logo-btn" title="Clique para selecionar ou trocar a imagem da logo">
+                      <img id="card-logo-img" src="assets/logo-comercial-silva.png" alt="Logo atual do comércio">
+                      <span class="logo-edit-badge">Clique para trocar</span>
+                    </button>
+                    <div class="logo-interactive-info">
+                      <strong>Logo do Estabelecimento</strong>
+                      <span>Clique na imagem ao lado ou dê duplo clique na logo dentro do cartaz para escolher um arquivo.</span>
+                    </div>
+                  </div>
+
+                  <div class="product-controls" style="margin-top:12px;">
+                    <div class="range-group">
+                      <div class="range-header">
+                        <span>Tamanho da Logomarca</span>
+                        <strong id="logo-size-val">100%</strong>
+                      </div>
+                      <input type="range" id="logo-size-range" min="40" max="220" value="100">
+                    </div>
+
+                    <div class="field-row">
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-logo-layer">Camada Logo: Frente</button>
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-logo-reset-pos">Posição Padrão</button>
+                    </div>
+                  </div>
+
+                  <div class="section-divider"></div>
+
+                  <!-- UPLOAD DA IMAGEM PNG DO PRODUTO -->
+                  <label class="dropzone-box" for="product-png-input">
+                    <input type="file" id="product-png-input" accept="image/png, image/webp, image/jpeg" hidden>
+                    <div class="dropzone-icon">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    </div>
+                    <div class="dropzone-text">
+                      <strong>Inserir Imagem PNG do Produto</strong>
+                      <span>Arraste livremente na arte após inserir</span>
+                    </div>
+                  </label>
+
+                  <div id="product-img-controls" class="product-controls" hidden>
+                    <div class="range-group">
+                      <div class="range-header">
+                        <span>Tamanho do Produto</span>
+                        <strong id="product-img-size-val">100%</strong>
+                      </div>
+                      <input type="range" id="product-img-size-range" min="30" max="220" value="100">
+                    </div>
+
+                    <div class="field-row">
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-product-center">Centralizar</button>
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-product-layer">Camada: Frente</button>
+                    </div>
+                    <button type="button" class="btn btn-danger-ghost btn-sm btn-wide" id="btn-product-remove">Remover Imagem do Produto</button>
+                  </div>
+                </div>
+
+                <!-- BLOCO 02: IDENTIDADE DO COMÉRCIO, TEXTOS E PREÇOS -->
+                <div class="panel form-panel">
+                  <div class="panel-heading">
+                    <div class="number-chip">02</div>
+                    <div>
+                      <h2>Comércio, Oferta, Preço e Tipografia</h2>
+                      <p>Edite o nome do comércio, título da oferta e valores</p>
+                    </div>
+                  </div>
+
+                  <div class="sub-box" style="margin-top:0; margin-bottom:14px;">
+                    <div class="sub-box-title">Identidade do Comércio</div>
+                    <div class="field-row">
+                      <div class="field-group" style="margin-bottom:0">
+                        <label for="nome-comercio">Nome do Comércio</label>
+                        <input id="nome-comercio" type="text" maxlength="40" value="Comercial Silva" placeholder="Ex: Comercial Silva">
+                      </div>
+                      <div class="field-group" style="margin-bottom:0">
+                        <label for="subtitulo-comercio">Subtítulo / Slogan</label>
+                        <input id="subtitulo-comercio" type="text" maxlength="40" value="Estúdio de Ofertas Pro" placeholder="Ex: Supermercado & Açougue">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field-row">
+                    <div class="field-group">
+                      <label for="titulo">Nome / Título da Oferta <span class="optional">(Ex: OFERTA)</span></label>
+                      <input id="titulo" type="text" maxlength="28" value="OFERTA" placeholder="OFERTA">
+                    </div>
+                    <div class="field-group">
+                      <label for="subtitulo">Selo / Destaque <span class="optional">(Ex: IMPERDÍVEL)</span></label>
+                      <input id="subtitulo" type="text" maxlength="32" value="IMPERDÍVEL NESTA SEMANA" placeholder="IMPERDÍVEL NESTA SEMANA">
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="produto">Nome do Produto <span class="required">*</span></label>
+                    <input id="produto" name="produto" type="text" maxlength="95" value="Cerveja Pilsen 350ml" placeholder="Ex: Cerveja Pilsen 350ml" autocomplete="off" required>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="descricao">Descrição / Quantidade / Peso</label>
+                    <input id="descricao" name="descricao" type="text" maxlength="90" value="Lata Fardinho c/ 12 unidades" placeholder="Ex: Lata Fardinho c/ 12 unidades" autocomplete="off">
+                  </div>
+
+                  <div class="field-row-price">
+                    <div class="field-group">
+                      <label for="moeda">Moeda</label>
+                      <input id="moeda" type="text" maxlength="5" value="R$">
+                    </div>
+                    <div class="field-group">
+                      <label for="preco">Preço Promocional <span class="required">*</span></label>
+                      <input id="preco" name="preco" type="text" inputmode="decimal" maxlength="14" value="9,99" placeholder="9,99" required>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="unidade">Unidade de Venda <span class="optional">(Ex: KG, UN, PCT)</span></label>
+                    <input id="unidade" name="unidade" type="text" maxlength="32" value="APENAS POR UN." placeholder="APENAS POR UN.">
+                  </div>
+
+                  <div class="sub-box">
+                    <div class="sub-box-title">Tipografia & Alinhamento</div>
+                    <div class="field-row">
+                      <div class="field-group" style="margin-bottom:0">
+                        <label for="fonte">Fonte Principal</label>
+                        <select id="fonte">
+                          <option value="impact">Impacto / Black (Padrão)</option>
+                          <option value="inter">Inter (Moderna)</option>
+                          <option value="montserrat">Montserrat (Forte)</option>
+                          <option value="oswald">Oswald (Supermercado)</option>
+                        </select>
+                      </div>
+                      <div class="field-group" style="margin-bottom:0">
+                        <label>Alinhamento do Produto</label>
+                        <div class="align-group" role="group" aria-label="Alinhamento do texto">
+                          <button type="button" class="align-btn active" data-align="left" title="Alinhar à Esquerda">
+                            <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h16"/></svg>
+                          </button>
+                          <button type="button" class="align-btn" data-align="center" title="Centralizar">
+                            <svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M4 18h16"/></svg>
+                          </button>
+                          <button type="button" class="align-btn" data-align="right" title="Alinhar à Direita">
+                            <svg viewBox="0 0 24 24"><path d="M3 6h18M9 12h12M5 18h16"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <label class="checkbox-row" for="mostrar-validade" style="margin-top:14px">
+                    <input type="checkbox" id="mostrar-validade">
+                    <span>Mostrar validade da oferta no banner</span>
+                  </label>
+                  <div class="field-group validity-field" id="validity-wrapper" hidden>
+                    <label for="validade">Válida até</label>
+                    <input type="date" id="validade">
+                  </div>
+                </div>
+
+                <!-- BLOCO 03: PALETAS & SWATCHES -->
+                <div class="panel form-panel">
+                  <div class="panel-heading">
+                    <div class="number-chip">03</div>
+                    <div>
+                      <h2>Paletas & Swatches</h2>
+                      <p>Paletas profissionais e personalização de cores</p>
+                    </div>
+                  </div>
+
+                  <div class="field-group">
+                    <label>Paletas Profissionais Prontas</label>
+                    <div class="swatches-grid" id="palette-swatches-grid"></div>
+                  </div>
+
+                  <div class="sub-box">
+                    <div class="sub-box-title">Ajuste Individual de Cores</div>
+                    <div class="color-pickers-grid">
+                      <label class="color-picker-item">
+                        <span>Cor de Fundo</span>
+                        <input type="color" id="color-bg" value="#1045b2">
+                      </label>
+                      <label class="color-picker-item">
+                        <span>Faixas / Moldura</span>
+                        <input type="color" id="color-accent" value="#ff7f05">
+                      </label>
+                      <label class="color-picker-item">
+                        <span>Quadro de Preço</span>
+                        <input type="color" id="color-pricebox" value="#ffdf00">
+                      </label>
+                      <label class="color-picker-item">
+                        <span>Cor dos Textos</span>
+                        <input type="color" id="color-text" value="#ffffff">
+                      </label>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm btn-wide" id="reset-colors-btn" style="margin-top:12px">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
+                      Restaurar Cores Originais do Modelo
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-footer">
+                  <button type="submit" class="btn btn-primary btn-wide" id="save-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h12l3 3v13H4V4h1m3 0v6h8V4M8 20v-7h8v7"/></svg>
+                    Salvar Oferta na Biblioteca
+                  </button>
+                  <span id="save-status" class="save-hint">Pré-visualização automática</span>
+                </div>
+              </form>
+            </div>
+
+            <!-- COLUNA DIREITA: PRÉVIA DO CANVAS -->
+            <section class="preview-column" aria-labelledby="preview-title">
+              <div class="panel preview-panel">
+                <div class="preview-head">
+                  <div>
+                    <div class="preview-eyebrow"><span class="live-dot"></span> VISUALIZAÇÃO EM TEMPO REAL</div>
+                    <h2 id="preview-title">Prévia do Cartaz Promocional</h2>
+                  </div>
+                  <span class="template-tag" id="active-template-tag">Comercial Silva</span>
+                </div>
+
+                <div class="preview-stage" id="preview-stage">
+                  <canvas id="banner-canvas" width="1200" height="860" role="img" aria-label="Prévia do banner de oferta"></canvas>
+                </div>
+
+                <div class="preview-meta">
+                  <span>Arraste a logo ou o produto PNG livremente</span>
+                  <span>Duplo clique na logo do cartaz para trocar</span>
+                  <span>Exportação 2400 × 1720 px</span>
+                </div>
+              </div>
+
+              <div class="panel export-panel">
+                <div>
+                  <h3>Exportar Arte Final</h3>
+                  <p>Imagem em alta definição pronta para WhatsApp, TV ou impressão.</p>
+                </div>
+                <div class="export-actions">
+                  <button class="btn btn-primary" type="button" id="png-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4"/></svg>
+                    Baixar PNG
+                  </button>
+                  <button class="btn btn-outline" type="button" id="jpg-btn">Baixar JPG</button>
+                  <button class="btn btn-outline" type="button" id="print-btn">Imprimir / PDF</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- TELA 2: BIBLIOTECA DE MODELOS -->
+        <section class="screen" id="screen-library" hidden>
+          <div class="page-titlebar">
+            <div>
+              <div class="eyebrow">CATÁLOGO VISUAL</div>
+              <h1>Biblioteca de Modelos</h1>
+              <p>Escolha entre modelos profissionais prontos por setor do supermercado.</p>
+            </div>
+            <button class="btn btn-ghost" type="button" id="back-to-editor-btn">Voltar ao Editor</button>
+          </div>
+
+          <div class="panel library-panel">
+            <div class="category-filters" id="category-filters"></div>
+            <div class="templates-grid" id="templates-grid"></div>
+          </div>
+        </section>
+
+        <!-- TELA 3: OFERTAS SALVAS -->
+        <section class="screen" id="screen-history" hidden>
+          <div class="page-titlebar">
+            <div>
+              <div class="eyebrow">MEUS PROJETOS</div>
+              <h1>Ofertas Salvas</h1>
+              <p>Reutilize, edite ou remova campanhas criadas neste navegador.</p>
+            </div>
+            <button class="btn btn-primary" type="button" id="new-from-history">+ Nova Oferta</button>
+          </div>
+          <div class="panel library-panel">
+            <div class="library-head">
+              <div>
+                <h2>Minha Biblioteca <span id="library-count">(0)</span></h2>
+                <p>As ofertas são armazenadas localmente neste dispositivo.</p>
+              </div>
+            </div>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </section>
+
+        <!-- TELA 4: MANUAL INTERATIVO COMPLETO (COMO USAR) -->
+        <section class="screen" id="screen-help" hidden>
+          <div class="page-titlebar">
+            <div>
+              <div class="eyebrow">CENTRAL DE APRENDIZADO INTERATIVA</div>
+              <h1>Manual Completo do Sistema</h1>
+              <p>Clique em qualquer funcionalidade abaixo para ver o passo a passo detalhado, exemplos práticos e dicas.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="go-editor">Ir para o Editor</button>
+          </div>
+
+          <div class="manual-layout">
+            <!-- LISTA DE TÓPICOS CLICÁVEIS -->
+            <div class="panel manual-sidebar" aria-label="Tópicos do manual">
+              <div class="manual-sidebar-header">
+                <strong>Funcionalidades Disponíveis</strong>
+                <span>Clique para abrir a explicação</span>
+              </div>
+              <div id="manual-topics-list" class="manual-topics-list"></div>
+            </div>
+
+            <!-- PAINEL DE DETALHES DA FUNCIONALIDADE SELECIONADA -->
+            <div class="panel manual-detail-panel" id="manual-detail-panel" aria-live="polite">
+              <!-- Conteúdo renderizado dinamicamente pelo app.js -->
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span id="footer-store-name">Comercial Silva · Estúdio de Ofertas</span>
+        <span>Grupo Gerador de Ofertas · Turma T 2026.6.119</span>
+      </footer>
+    </div>
+  </div>
+  <div role="status" aria-live="polite" id="toast" class="toast" hidden></div>
+</body>
+</html>
